@@ -14,8 +14,8 @@ from unittest.mock import MagicMock, patch
 sys.path.insert(0, str(Path(__file__).parent))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PyQt6.QtWidgets import QApplication, QAbstractButton, QLabel
-from PyQt6.QtCore import QEvent, QPointF
+from PySide6.QtWidgets import QApplication, QAbstractButton, QLabel
+from PySide6.QtCore import QEvent, QPointF
 from pyqtgraph.exporters import SVGExporter
 
 import reducer_monitor as reducer_monitor_module

@@ -1,7 +1,7 @@
 """
 reducer_monitor.py - Reducer Flexspline State Monitoring GUI
 
-A PyQt6-based real-time monitoring application for the Reducer Flexspline
+A PySide6-based real-time monitoring application for the Reducer Flexspline
 State Detection System. Uses CANable 2.0 SLCAN FD and python-can adapters.
 """
 
@@ -21,20 +21,21 @@ from threading import Event, Lock, Thread, current_thread
 
 import numpy as np
 
-# PyQt6 imports
-from PyQt6.QtWidgets import (
+# PySide6 imports
+from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QGridLayout, QGroupBox, QLabel, QPushButton, QComboBox,
     QSpinBox, QStatusBar, QFileDialog, QCheckBox,
     QMessageBox, QTabWidget, QTableWidget, QTableWidgetItem,
     QColorDialog, QDoubleSpinBox, QAbstractButton,
 )
-from PyQt6.QtCore import QEvent, QSignalBlocker, QTimer, pyqtSignal, QThread, Qt
-from PyQt6.QtGui import QColor, QIcon, QPainter, QPixmap
+from PySide6.QtCore import QEvent, QSignalBlocker, QTimer, Signal, QThread, Qt
+from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap
 
 # Plotting
 import pyqtgraph as pg
-pg.setConfigOptions(useOpenGL=False, antialias=False)
+from waveform_gpu import attach_waveform, create_waveform_plot
+pg.setConfigOptions(antialias=False)
 
 from can_protocol import (
     Baudrate,
@@ -363,6 +364,7 @@ def plot_grid_columns(count: int) -> int:
 
 
 def configure_curve_performance(curve, *, assume_finite: bool = False) -> None:
+    attach_waveform(curve)
     if hasattr(curve, "setClipToView"):
         curve.setClipToView(True)
     if hasattr(curve, "setDownsampling"):
@@ -1359,8 +1361,8 @@ class CsvLogger:
 class CANReceiver(QThread):
     """Background thread for forwarding python-can frames to the UI thread"""
 
-    frame_received = pyqtSignal(object)
-    frames_available = pyqtSignal()
+    frame_received = Signal(object)
+    frames_available = Signal()
 
     def __init__(
         self,
@@ -1483,7 +1485,7 @@ class OfflineWaveformWindow(QMainWindow):
             channel for channel, values in enumerate(waveform_buffers) if values
         ]
         for channel in self.plot_channels:
-            plot = pg.PlotWidget()
+            plot = create_waveform_plot()
             plot.installEventFilter(self)
             apply_plot_theme(plot, self.theme)
             plot.showGrid(x=True, y=True, alpha=0.3)
@@ -1675,7 +1677,7 @@ class ReducerMonitorWindow(QMainWindow):
     """Main window for the Reducer Flexspline Monitor"""
 
     # Signal for updating UI from CAN receiver thread
-    data_updated = pyqtSignal(int, dict)
+    data_updated = Signal(int, dict)
 
     @property
     def csv_writer(self):
@@ -2494,7 +2496,7 @@ class ReducerMonitorWindow(QMainWindow):
         header.addWidget(remove_button)
         panel_layout.addLayout(header)
 
-        plot = pg.PlotWidget()
+        plot = create_waveform_plot()
         plot.installEventFilter(self)
         apply_plot_theme(plot, self.theme)
         plot.showGrid(x=True, y=True, alpha=0.3)
