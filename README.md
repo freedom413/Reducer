@@ -42,7 +42,7 @@ docs/
   user_application_flow_zh.md    应用层流程中文说明
 host_pc/python/
   can_protocol.py                python-can CAN FD 传输与协议解析
-  reducer_monitor.py             PyQt6 上位机
+  reducer_monitor.py             PySide6 6.12.1 上位机
   test_gui.py                    GUI 与协议测试
 ```
 
@@ -76,7 +76,15 @@ host_pc/python/
 build/Debug/Reducer.elf
 ```
 
+## 波形渲染
+
+实时和 CSV 波形默认使用 NumPy 处理数据、VisPy Gloo 在 Qt OpenGL 视口绘制曲线。pyqtgraph 保留坐标轴、网格、缩放、悬停和导出。无桌面 OpenGL 或绘制失败时使用 CPU。若遇到驱动兼容问题，可在启动前执行 `$env:REDUCER_RENDERER = 'cpu'`，用 `Remove-Item Env:REDUCER_RENDERER` 恢复自动选择。
+
+在有图形桌面的终端单独运行 `host_pc\python\.venv\Scripts\python.exe -m unittest host_pc.python.test_waveform_gpu`，检查窗口缩放前后的红绿双通道像素。离屏模式会跳过此测试。
+
 ## 启动上位机
+
+上位机使用 PySide6 和 pyqtgraph。首次安装建议用 Python 3.14 创建独立环境，避免与旧版 PyQt6 混用：`py -3.14 -m venv host_pc\python\.venv`。已有旧环境时请先将其移到备份目录。
 
 ```powershell
 host_pc\python\.venv\Scripts\python.exe -m pip install -r host_pc\python\requirements.txt
